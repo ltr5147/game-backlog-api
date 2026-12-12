@@ -102,7 +102,7 @@ Import `docs/Game_Backlog_API.postman_collection.json` into Postman. It includes
 
 The collection is documentation, not a test runner: imported example IDs may need changing to match your database. Start the API, send requests for each resource, and confirm the responses. The automated Jest suite already exercises every route.
 
-To obtain the required public documentation URL: select the collection, choose **Publish docs**, publish, and copy the `documenter.getpostman.com` URL. Add that actual URL here before submitting; the collection file alone is not the public URL.
+Public Postman documentation: [Game Backlog API - MVP](https://www.postman.com/ltr5147-9772873/game-backlog-api/collection/z15u531/game-backlog-api-mvp). The collection is in a public workspace and includes endpoint descriptions, request bodies, and saved response examples.
 
 ## Submission
 
