@@ -1,28 +1,54 @@
+const bcrypt = require('bcryptjs');
 const { createDatabase } = require('./models');
-async function seed(database) {
-  const { sequelize, User, Game, BacklogEntry } = database;
+
+const catalog = [
+  ['The Elder Scrolls V: Skyrim', 'Bethesda Game Studios', 'RPG', 2011],
+  ['Fallout 4', 'Bethesda Game Studios', 'Action RPG', 2015],
+  ['Grand Theft Auto V', 'Rockstar North', 'Action-adventure', 2013],
+  ['Stardew Valley', 'ConcernedApe', 'Simulation', 2016]
+];
+
+async function seed(db, { production = process.env.NODE_ENV === 'production', rounds = 12 } = {}) {
+  const { sequelize, Game, User, BacklogEntry } = db;
   await sequelize.sync();
+  const adminPassword = process.env.ADMIN_PASSWORD || (!production && 'LocalAdmin123!');
+  if (!adminPassword || Buffer.byteLength(adminPassword) > 72 || adminPassword.length < 12) {
+    throw new Error('Set a strong ADMIN_PASSWORD with 12 or more characters and at most 72 bytes.');
+  }
   await sequelize.transaction(async transaction => {
-    const users = [];
-    for (const [username, email] of [['Logan', 'logan@example.com'], ['Alex', 'alex@example.com'], ['Sam', 'sam@example.com']]) {
-      const [user] = await User.findOrCreate({ where: { email }, defaults: { username }, transaction }); users.push(user);
-    }
     const games = [];
-    for (const values of [
-      { title: 'The Elder Scrolls V: Skyrim', developer: 'Bethesda Game Studios', genre: 'RPG', releaseYear: 2011 },
-      { title: 'Fallout 4', developer: 'Bethesda Game Studios', genre: 'Action RPG', releaseYear: 2015 },
-      { title: 'Grand Theft Auto V', developer: 'Rockstar North', genre: 'Action-adventure', releaseYear: 2013 },
-      { title: 'Stardew Valley', developer: 'ConcernedApe', genre: 'Simulation', releaseYear: 2016 }
-    ]) {
-      const [game] = await Game.findOrCreate({ where: { title: values.title, developer: values.developer }, defaults: values, transaction }); games.push(game);
+    for (const [title, developer, genre, releaseYear] of catalog) {
+      const [game] = await Game.findOrCreate({
+        where: { title, developer }, defaults: { genre, releaseYear }, transaction
+      });
+      games.push(game);
     }
-    for (const [u, g, status, hoursPlayed, rating] of [[0,0,'playing',42,9],[0,1,'want_to_play',0,null],[1,2,'finished',65,9],[1,0,'playing',15,null],[2,3,'playing',23,8]]) {
-      await BacklogEntry.findOrCreate({ where: { userId: users[u].id, gameId: games[g].id }, defaults: { status, hoursPlayed, rating, notes: '' }, transaction });
+    async function account(username, email, role, password) {
+      const existing = await User.findOne({ where: { email }, transaction });
+      if (existing) return existing;
+      const passwordHash = await bcrypt.hash(password, rounds);
+      return User.create({ username, email, role, passwordHash }, { transaction });
+    }
+    await account('CatalogAdmin', 'admin@example.com', 'admin', adminPassword);
+    if (production) return;
+    const players = [];
+    for (const name of ['Logan', 'Alex', 'Sam']) {
+      players.push(await account(name, name.toLowerCase() + '@example.com', 'player', 'LocalPlayer123!'));
+    }
+    const entries = [[0,0,'playing',42,9],[0,1,'want_to_play',0,null],[1,2,'finished',65,9],
+      [1,0,'playing',15,null],[2,3,'playing',23,8]];
+    for (const [player, game, status, hoursPlayed, rating] of entries) {
+      await BacklogEntry.findOrCreate({
+        where: { userId: players[player].id, gameId: games[game].id },
+        defaults: { status, hoursPlayed, rating }, transaction
+      });
     }
   });
 }
 if (require.main === module) {
-  const database = createDatabase();
-  seed(database).then(() => console.log('Sample users, games, and backlog entries ready.')).catch(error => { console.error('Seeding failed:', error.message); process.exitCode = 1; }).finally(() => database.sequelize.close());
+  const db = createDatabase();
+  seed(db).then(() => console.log('Catalog and accounts ready.'))
+    .catch(error => { console.error('Seed failed:', error.message); process.exitCode = 1; })
+    .finally(() => db.sequelize.close());
 }
 module.exports = { seed };
