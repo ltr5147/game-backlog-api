@@ -1,114 +1,227 @@
 {
   "info": {
-    "name": "Game Backlog API - MVP",
+    "name": "Game Backlog API | Final",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "description": "Logan Runyan - Users, games, and backlog CRUD. Start the local server, then use baseUrl. No authentication in this MVP. Saved examples were generated with real Supertest requests against a separate in-memory database. PUT requires complete required fields. 400 invalid input; 404 missing; 409 duplicate. Deletes cascade from users/games to backlog entries."
+    "description": "Run all folders in order against a seeded local server. The first request generates a unique player. Login saves bearer tokens for later requests. For Render, override baseUrl and adminPassword in a private environment. Never share live credentials. Only admins manage the catalog and user directory. Backlogs always belong to the caller. The final requests remove the temporary records and sign out."
   },
   "variable": [
     {
       "key": "baseUrl",
-      "value": "http://localhost:3000",
-      "type": "string"
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "adminPassword",
+      "value": "LocalAdmin123!"
     }
   ],
   "item": [
     {
-      "name": "users",
+      "name": "01 • Sign in",
+      "description": "Public registration always creates a player. The two logins save separate tokens.",
       "item": [
         {
-          "name": "List all users",
+          "name": "API overview",
           "request": {
             "method": "GET",
+            "description": "Public service information.",
             "header": [],
-            "url": "{{baseUrl}}/api/users",
-            "description": "List all users. POST returns 201; other successful actions return 200. "
+            "url": {
+              "raw": "{{baseUrl}}/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                ""
+              ]
+            }
           },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('JSON response', function () { pm.response.to.be.json; });"
+                ]
+              }
+            }
+          ],
           "response": [
             {
-              "name": "Successful GET - users",
+              "name": "200 | API overview",
               "originalRequest": {
                 "method": "GET",
+                "description": "Public service information.",
                 "header": [],
-                "url": "{{baseUrl}}/api/users",
-                "description": "List all users. POST returns 201; other successful actions return 200. "
+                "url": {
+                  "raw": "{{baseUrl}}/",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    ""
+                  ]
+                }
               },
               "status": "OK",
               "code": 200,
-              "_postman_previewlanguage": "json",
               "header": [
                 {
                   "key": "Content-Type",
-                  "value": "application/json"
+                  "value": "application/json; charset=utf-8"
                 }
               ],
-              "body": "[\n  {\n    \"id\": 1,\n    \"username\": \"Logan\",\n    \"email\": \"logan@example.com\",\n    \"createdAt\": \"2026-12-12T14:32:05.225Z\",\n    \"updatedAt\": \"2026-12-12T14:32:05.225Z\"\n  }\n]"
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"name\": \"Game Backlog API\",\n  \"version\": \"2.0.0\",\n  \"status\": \"running\",\n  \"games\": \"/api/games\",\n  \"health\": \"/api/health\",\n  \"documentation\": \"https://github.com/ltr5147/game-backlog-api#readme\"\n}"
             }
           ]
         },
         {
-          "name": "Get one users",
+          "name": "Database health",
           "request": {
             "method": "GET",
+            "description": "Public connectivity check.",
             "header": [],
-            "url": "{{baseUrl}}/api/users/1",
-            "description": "Get one users. POST returns 201; other successful actions return 200. "
+            "url": {
+              "raw": "{{baseUrl}}/api/health",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "health"
+              ]
+            }
           },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('JSON response', function () { pm.response.to.be.json; });"
+                ]
+              }
+            }
+          ],
           "response": [
             {
-              "name": "Successful GET - users",
+              "name": "200 | Database health",
               "originalRequest": {
                 "method": "GET",
+                "description": "Public connectivity check.",
                 "header": [],
-                "url": "{{baseUrl}}/api/users/1",
-                "description": "Get one users. POST returns 201; other successful actions return 200. "
+                "url": {
+                  "raw": "{{baseUrl}}/api/health",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "health"
+                  ]
+                }
               },
               "status": "OK",
               "code": 200,
-              "_postman_previewlanguage": "json",
               "header": [
                 {
                   "key": "Content-Type",
-                  "value": "application/json"
+                  "value": "application/json; charset=utf-8"
                 }
               ],
-              "body": "{\n  \"id\": 1,\n  \"username\": \"Logan\",\n  \"email\": \"logan@example.com\",\n  \"createdAt\": \"2026-12-12T14:32:05.250Z\",\n  \"updatedAt\": \"2026-12-12T14:32:05.250Z\"\n}"
-            },
-            {
-              "name": "Error 404 - Resource not found",
-              "originalRequest": {
-                "method": "GET",
-                "header": [],
-                "url": "{{baseUrl}}/api/users/999999",
-                "description": "Get one users. POST returns 201; other successful actions return 200. "
-              },
-              "status": "Not Found",
-              "code": 404,
               "_postman_previewlanguage": "json",
-              "header": [
-                {
-                  "key": "Content-Type",
-                  "value": "application/json"
-                }
-              ],
-              "body": "{\n  \"error\": \"Resource not found.\"\n}"
+              "body": "{\n  \"status\": \"ok\",\n  \"database\": \"connected\"\n}"
             }
           ]
         },
         {
-          "name": "Create users",
+          "name": "Require a bearer token",
+          "request": {
+            "method": "GET",
+            "description": "No token. Expect 401.",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/backlog",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "backlog"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 401', function () { pm.response.to.have.status(401); });",
+                  "pm.test('JSON response', function () { pm.response.to.be.json; });",
+                  "pm.test('Useful error', () => pm.expect(pm.response.json().error).to.be.a('string'));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "401 | Require a bearer token",
+              "originalRequest": {
+                "method": "GET",
+                "description": "No token. Expect 401.",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/backlog",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "backlog"
+                  ]
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"error\": \"Please log in with a valid bearer token.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Register a player",
           "request": {
             "method": "POST",
+            "description": "Supply a unique username, email and password.",
             "header": [
               {
                 "key": "Content-Type",
                 "value": "application/json"
               }
             ],
-            "url": "{{baseUrl}}/api/users",
-            "description": "Create users. POST returns 201; other successful actions return 200. ",
+            "url": {
+              "raw": "{{baseUrl}}/api/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "register"
+              ]
+            },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"username\": \"PortfolioPlayer\",\n  \"email\": \"player@example.com\"\n}",
+              "raw": "{\n  \"username\": \"Player-{{runId}}\",\n  \"email\": \"player-{{runId}}@example.com\",\n  \"password\": \"Demo-{{runId}}!\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -116,22 +229,58 @@
               }
             }
           },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('runId', pm.variables.replaceIn('{{$guid}}').slice(0, 12));",
+                  "['playerToken','adminToken','gameId','entryId','userId','playerId'].forEach(k => pm.collectionVariables.unset(k));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 201', function () { pm.response.to.have.status(201); });",
+                  "pm.test('JSON response', function () { pm.response.to.be.json; });",
+                  "if (pm.response.code === 201) {",
+                  "  const body = pm.response.json();",
+                  "  pm.collectionVariables.set('playerId', body.user.id);",
+                  "  pm.collectionVariables.set('playerToken', body.token);",
+                  "} else { pm.execution.setNextRequest(null); }"
+                ]
+              }
+            }
+          ],
           "response": [
             {
-              "name": "Successful POST - users",
+              "name": "201 | Register a player",
               "originalRequest": {
                 "method": "POST",
+                "description": "Supply a unique username, email and password.",
                 "header": [
                   {
                     "key": "Content-Type",
                     "value": "application/json"
                   }
                 ],
-                "url": "{{baseUrl}}/api/users",
-                "description": "Create users. POST returns 201; other successful actions return 200. ",
+                "url": {
+                  "raw": "{{baseUrl}}/api/register",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "register"
+                  ]
+                },
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"username\": \"PortfolioPlayer\",\n  \"email\": \"player@example.com\"\n}",
+                  "raw": "{\n  \"username\": \"Player-{{runId}}\",\n  \"email\": \"player-{{runId}}@example.com\",\n  \"password\": \"Demo-{{runId}}!\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -141,65 +290,41 @@
               },
               "status": "Created",
               "code": 201,
-              "_postman_previewlanguage": "json",
               "header": [
                 {
                   "key": "Content-Type",
-                  "value": "application/json"
+                  "value": "application/json; charset=utf-8"
                 }
               ],
-              "body": "{\n  \"id\": 2,\n  \"username\": \"PortfolioPlayer\",\n  \"email\": \"player@example.com\",\n  \"updatedAt\": \"2026-12-12T14:32:05.270Z\",\n  \"createdAt\": \"2026-12-12T14:32:05.270Z\"\n}"
-            },
-            {
-              "name": "Error 400 - Invalid fields",
-              "originalRequest": {
-                "method": "POST",
-                "header": [
-                  {
-                    "key": "Content-Type",
-                    "value": "application/json"
-                  }
-                ],
-                "url": "{{baseUrl}}/api/users",
-                "description": "Create users. POST returns 201; other successful actions return 200. ",
-                "body": {
-                  "mode": "raw",
-                  "raw": "{}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                }
-              },
-              "status": "Bad Request",
-              "code": 400,
               "_postman_previewlanguage": "json",
-              "header": [
-                {
-                  "key": "Content-Type",
-                  "value": "application/json"
-                }
-              ],
-              "body": "{\n  \"error\": \"Provide username (1–100 characters) and a valid email.\"\n}"
+              "body": "{\n  \"user\": {\n    \"id\": 5,\n    \"username\": \"Player-sample\",\n    \"email\": \"player-sample@example.com\",\n    \"role\": \"player\"\n  },\n  \"token\": \"<JWT returned at runtime>\"\n}"
             }
           ]
         },
         {
-          "name": "Update users",
+          "name": "Player login",
           "request": {
-            "method": "PUT",
+            "method": "POST",
+            "description": "Save the returned token for player requests.",
             "header": [
               {
                 "key": "Content-Type",
                 "value": "application/json"
               }
             ],
-            "url": "{{baseUrl}}/api/users/1",
-            "description": "Update users. POST returns 201; other successful actions return 200. Include all required fields; omitted optional fields reset to defaults.",
+            "url": {
+              "raw": "{{baseUrl}}/api/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "login"
+              ]
+            },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"username\": \"PortfolioPlayer\",\n  \"email\": \"player@example.com\"\n}",
+              "raw": "{\n  \"email\": \"player-{{runId}}@example.com\",\n  \"password\": \"Demo-{{runId}}!\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -207,22 +332,47 @@
               }
             }
           },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('JSON response', function () { pm.response.to.be.json; });",
+                  "if (pm.response.code === 200) {",
+                  "  const body = pm.response.json();",
+                  "  pm.collectionVariables.set('playerToken', body.token);",
+                  "} else { pm.execution.setNextRequest(null); }"
+                ]
+              }
+            }
+          ],
           "response": [
             {
-              "name": "Successful PUT - users",
+              "name": "200 | Player login",
               "originalRequest": {
-                "method": "PUT",
+                "method": "POST",
+                "description": "Save the returned token for player requests.",
                 "header": [
                   {
                     "key": "Content-Type",
                     "value": "application/json"
                   }
                 ],
-                "url": "{{baseUrl}}/api/users/1",
-                "description": "Update users. POST returns 201; other successful actions return 200. Include all required fields; omitted optional fields reset to defaults.",
+                "url": {
+                  "raw": "{{baseUrl}}/api/login",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "login"
+                  ]
+                },
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"username\": \"PortfolioPlayer\",\n  \"email\": \"player@example.com\"\n}",
+                  "raw": "{\n  \"email\": \"player-{{runId}}@example.com\",\n  \"password\": \"Demo-{{runId}}!\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -232,195 +382,912 @@
               },
               "status": "OK",
               "code": 200,
-              "_postman_previewlanguage": "json",
               "header": [
                 {
                   "key": "Content-Type",
-                  "value": "application/json"
+                  "value": "application/json; charset=utf-8"
                 }
               ],
-              "body": "{\n  \"id\": 1,\n  \"username\": \"PortfolioPlayer\",\n  \"email\": \"player@example.com\",\n  \"createdAt\": \"2026-12-12T14:32:05.275Z\",\n  \"updatedAt\": \"2026-12-12T14:32:05.280Z\"\n}"
-            },
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"user\": {\n    \"id\": 5,\n    \"username\": \"Player-sample\",\n    \"email\": \"player-sample@example.com\",\n    \"role\": \"player\"\n  },\n  \"token\": \"<JWT returned at runtime>\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "My profile",
+          "request": {
+            "method": "GET",
+            "description": "Check the current player and role.",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{playerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "me"
+              ]
+            }
+          },
+          "event": [
             {
-              "name": "Error 400 - Invalid fields",
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('JSON response', function () { pm.response.to.be.json; });"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "200 | My profile",
               "originalRequest": {
-                "method": "PUT",
+                "method": "GET",
+                "description": "Check the current player and role.",
                 "header": [
                   {
-                    "key": "Content-Type",
-                    "value": "application/json"
+                    "key": "Authorization",
+                    "value": "Bearer {{playerToken}}"
                   }
                 ],
-                "url": "{{baseUrl}}/api/users/1",
-                "description": "Update users. POST returns 201; other successful actions return 200. Include all required fields; omitted optional fields reset to defaults.",
-                "body": {
-                  "mode": "raw",
-                  "raw": "{}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
+                "url": {
+                  "raw": "{{baseUrl}}/api/me",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "me"
+                  ]
                 }
               },
-              "status": "Bad Request",
-              "code": 400,
-              "_postman_previewlanguage": "json",
+              "status": "OK",
+              "code": 200,
               "header": [
                 {
                   "key": "Content-Type",
-                  "value": "application/json"
+                  "value": "application/json; charset=utf-8"
                 }
               ],
-              "body": "{\n  \"error\": \"Provide username (1–100 characters) and a valid email.\"\n}"
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"id\": 5,\n  \"username\": \"Player-sample\",\n  \"email\": \"player-sample@example.com\",\n  \"role\": \"player\"\n}"
             }
           ]
         },
         {
-          "name": "Delete users",
-          "request": {
-            "method": "DELETE",
-            "header": [],
-            "url": "{{baseUrl}}/api/users/1",
-            "description": "Delete users. POST returns 201; other successful actions return 200. "
-          },
-          "response": [
-            {
-              "name": "Successful DELETE - users",
-              "originalRequest": {
-                "method": "DELETE",
-                "header": [],
-                "url": "{{baseUrl}}/api/users/1",
-                "description": "Delete users. POST returns 201; other successful actions return 200. "
-              },
-              "status": "OK",
-              "code": 200,
-              "_postman_previewlanguage": "json",
-              "header": [
-                {
-                  "key": "Content-Type",
-                  "value": "application/json"
-                }
-              ],
-              "body": "{\n  \"message\": \"Resource deleted.\"\n}"
-            },
-            {
-              "name": "Error 404 - Resource not found",
-              "originalRequest": {
-                "method": "DELETE",
-                "header": [],
-                "url": "{{baseUrl}}/api/users/999999",
-                "description": "Delete users. POST returns 201; other successful actions return 200. "
-              },
-              "status": "Not Found",
-              "code": 404,
-              "_postman_previewlanguage": "json",
-              "header": [
-                {
-                  "key": "Content-Type",
-                  "value": "application/json"
-                }
-              ],
-              "body": "{\n  \"error\": \"Resource not found.\"\n}"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "name": "games",
-      "item": [
-        {
-          "name": "List all games",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": "{{baseUrl}}/api/games",
-            "description": "List all games. POST returns 201; other successful actions return 200. "
-          },
-          "response": [
-            {
-              "name": "Successful GET - games",
-              "originalRequest": {
-                "method": "GET",
-                "header": [],
-                "url": "{{baseUrl}}/api/games",
-                "description": "List all games. POST returns 201; other successful actions return 200. "
-              },
-              "status": "OK",
-              "code": 200,
-              "_postman_previewlanguage": "json",
-              "header": [
-                {
-                  "key": "Content-Type",
-                  "value": "application/json"
-                }
-              ],
-              "body": "[\n  {\n    \"id\": 1,\n    \"title\": \"Skyrim\",\n    \"developer\": \"Bethesda Game Studios\",\n    \"genre\": \"RPG\",\n    \"releaseYear\": 2011,\n    \"createdAt\": \"2026-12-12T14:32:05.295Z\",\n    \"updatedAt\": \"2026-12-12T14:32:05.295Z\"\n  }\n]"
-            }
-          ]
-        },
-        {
-          "name": "Get one games",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": "{{baseUrl}}/api/games/1",
-            "description": "Get one games. POST returns 201; other successful actions return 200. "
-          },
-          "response": [
-            {
-              "name": "Successful GET - games",
-              "originalRequest": {
-                "method": "GET",
-                "header": [],
-                "url": "{{baseUrl}}/api/games/1",
-                "description": "Get one games. POST returns 201; other successful actions return 200. "
-              },
-              "status": "OK",
-              "code": 200,
-              "_postman_previewlanguage": "json",
-              "header": [
-                {
-                  "key": "Content-Type",
-                  "value": "application/json"
-                }
-              ],
-              "body": "{\n  \"id\": 1,\n  \"title\": \"Skyrim\",\n  \"developer\": \"Bethesda Game Studios\",\n  \"genre\": \"RPG\",\n  \"releaseYear\": 2011,\n  \"createdAt\": \"2026-12-12T14:32:05.300Z\",\n  \"updatedAt\": \"2026-12-12T14:32:05.300Z\"\n}"
-            },
-            {
-              "name": "Error 404 - Resource not found",
-              "originalRequest": {
-                "method": "GET",
-                "header": [],
-                "url": "{{baseUrl}}/api/games/999999",
-                "description": "Get one games. POST returns 201; other successful actions return 200. "
-              },
-              "status": "Not Found",
-              "code": 404,
-              "_postman_previewlanguage": "json",
-              "header": [
-                {
-                  "key": "Content-Type",
-                  "value": "application/json"
-                }
-              ],
-              "body": "{\n  \"error\": \"Resource not found.\"\n}"
-            }
-          ]
-        },
-        {
-          "name": "Create games",
+          "name": "Admin login",
           "request": {
             "method": "POST",
+            "description": "Use local seed credentials or a private environment override.",
             "header": [
               {
                 "key": "Content-Type",
                 "value": "application/json"
               }
             ],
-            "url": "{{baseUrl}}/api/games",
-            "description": "Create games. POST returns 201; other successful actions return 200. ",
+            "url": {
+              "raw": "{{baseUrl}}/api/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@example.com\",\n  \"password\": \"{{adminPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('JSON response', function () { pm.response.to.be.json; });",
+                  "if (pm.response.code === 200) {",
+                  "  const body = pm.response.json();",
+                  "  pm.collectionVariables.set('adminToken', body.token);",
+                  "} else { pm.execution.setNextRequest(null); }"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "200 | Admin login",
+              "originalRequest": {
+                "method": "POST",
+                "description": "Use local seed credentials or a private environment override.",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/login",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "login"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"admin@example.com\",\n  \"password\": \"{{adminPassword}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"user\": {\n    \"id\": 1,\n    \"username\": \"CatalogAdmin\",\n    \"email\": \"admin@example.com\",\n    \"role\": \"admin\"\n  },\n  \"token\": \"<JWT returned at runtime>\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "02 • Accounts",
+      "description": "Admins manage player accounts. Players can read, edit or remove themselves.",
+      "item": [
+        {
+          "name": "Deny player access to directory",
+          "request": {
+            "method": "GET",
+            "description": "Player cannot list accounts.",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{playerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 403', function () { pm.response.to.have.status(403); });",
+                  "pm.test('JSON response', function () { pm.response.to.be.json; });",
+                  "pm.test('Useful error', () => pm.expect(pm.response.json().error).to.be.a('string'));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "403 | Deny player access to directory",
+              "originalRequest": {
+                "method": "GET",
+                "description": "Player cannot list accounts.",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{playerToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/users",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "users"
+                  ]
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"error\": \"Admin access required.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "List users",
+          "request": {
+            "method": "GET",
+            "description": "Admin only. Account details omit password hashes.",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('JSON response', function () { pm.response.to.be.json; });"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "200 | List users",
+              "originalRequest": {
+                "method": "GET",
+                "description": "Admin only. Account details omit password hashes.",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{adminToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/users",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "users"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "[\n  {\n    \"id\": 1,\n    \"username\": \"CatalogAdmin\",\n    \"email\": \"admin@example.com\",\n    \"role\": \"admin\"\n  },\n  {\n    \"id\": 2,\n    \"username\": \"Logan\",\n    \"email\": \"logan@example.com\",\n    \"role\": \"player\"\n  },\n  {\n    \"id\": 3,\n    \"username\": \"Alex\",\n    \"email\": \"alex@example.com\",\n    \"role\": \"player\"\n  },\n  {\n    \"id\": 4,\n    \"username\": \"Sam\",\n    \"email\": \"sam@example.com\",\n    \"role\": \"player\"\n  },\n  {\n    \"id\": 5,\n    \"username\": \"Player-sample\",\n    \"email\": \"player-sample@example.com\",\n    \"role\": \"player\"\n  }\n]"
+            }
+          ]
+        },
+        {
+          "name": "Add a player",
+          "request": {
+            "method": "POST",
+            "description": "Admin creates a player account.",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"Friend-{{runId}}\",\n  \"email\": \"friend-{{runId}}@example.com\",\n  \"password\": \"Sample-{{runId}}!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 201', function () { pm.response.to.have.status(201); });",
+                  "pm.test('JSON response', function () { pm.response.to.be.json; });",
+                  "if (pm.response.code === 201) {",
+                  "  const body = pm.response.json();",
+                  "  pm.collectionVariables.set('userId', body.id);",
+                  "} else { pm.execution.setNextRequest(null); }"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "201 | Add a player",
+              "originalRequest": {
+                "method": "POST",
+                "description": "Admin creates a player account.",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{adminToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/users",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "users"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"username\": \"Friend-{{runId}}\",\n  \"email\": \"friend-{{runId}}@example.com\",\n  \"password\": \"Sample-{{runId}}!\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"id\": 6,\n  \"username\": \"Friend-sample\",\n  \"email\": \"friend-sample@example.com\",\n  \"role\": \"player\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get player",
+          "request": {
+            "method": "GET",
+            "description": "Admin or account owner. Use a positive integer ID.",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/{{userId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "{{userId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('JSON response', function () { pm.response.to.be.json; });"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "200 | Get player",
+              "originalRequest": {
+                "method": "GET",
+                "description": "Admin or account owner. Use a positive integer ID.",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{adminToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/users/{{userId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "users",
+                    "{{userId}}"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"id\": 6,\n  \"username\": \"Friend-sample\",\n  \"email\": \"friend-sample@example.com\",\n  \"role\": \"player\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Edit player",
+          "request": {
+            "method": "PUT",
+            "description": "Admin or owner. Replace username and email.",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/{{userId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "{{userId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"Buddy-{{runId}}\",\n  \"email\": \"friend-{{runId}}@example.com\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('JSON response', function () { pm.response.to.be.json; });"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "200 | Edit player",
+              "originalRequest": {
+                "method": "PUT",
+                "description": "Admin or owner. Replace username and email.",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{adminToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/users/{{userId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "users",
+                    "{{userId}}"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"username\": \"Buddy-{{runId}}\",\n  \"email\": \"friend-{{runId}}@example.com\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"id\": 6,\n  \"username\": \"Buddy-sample\",\n  \"email\": \"friend-sample@example.com\",\n  \"role\": \"player\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Remove player",
+          "request": {
+            "method": "DELETE",
+            "description": "Remove the temporary account and its entries.",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/{{userId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "{{userId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('JSON response', function () { pm.response.to.be.json; });"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "200 | Remove player",
+              "originalRequest": {
+                "method": "DELETE",
+                "description": "Remove the temporary account and its entries.",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{adminToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/users/{{userId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "users",
+                    "{{userId}}"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"message\": \"User deleted.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Find removed account",
+          "request": {
+            "method": "GET",
+            "description": "A missing account returns 404.",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/{{userId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "{{userId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 404', function () { pm.response.to.have.status(404); });",
+                  "pm.test('JSON response', function () { pm.response.to.be.json; });",
+                  "pm.test('Useful error', () => pm.expect(pm.response.json().error).to.be.a('string'));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "404 | Find removed account",
+              "originalRequest": {
+                "method": "GET",
+                "description": "A missing account returns 404.",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{adminToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/users/{{userId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "users",
+                    "{{userId}}"
+                  ]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"error\": \"User not found.\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "03 • Games",
+      "description": "Public reads. Only admins can change the shared catalog.",
+      "item": [
+        {
+          "name": "List games",
+          "request": {
+            "method": "GET",
+            "description": "Optional q title search and exact genre filter.",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/games",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "games"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('JSON response', function () { pm.response.to.be.json; });"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "200 | List games",
+              "originalRequest": {
+                "method": "GET",
+                "description": "Optional q title search and exact genre filter.",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/games",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "games"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "[\n  {\n    \"id\": 1,\n    \"title\": \"The Elder Scrolls V: Skyrim\",\n    \"developer\": \"Bethesda Game Studios\",\n    \"genre\": \"RPG\",\n    \"releaseYear\": 2011,\n    \"createdAt\": \"2026-12-12T19:51:44.931Z\",\n    \"updatedAt\": \"2026-12-12T19:51:44.931Z\"\n  },\n  {\n    \"id\": 2,\n    \"title\": \"Fallout 4\",\n    \"developer\": \"Bethesda Game Studios\",\n    \"genre\": \"Action RPG\",\n    \"releaseYear\": 2015,\n    \"createdAt\": \"2026-12-12T19:51:44.937Z\",\n    \"updatedAt\": \"2026-12-12T19:51:44.937Z\"\n  },\n  {\n    \"id\": 3,\n    \"title\": \"Grand Theft Auto V\",\n    \"developer\": \"Rockstar North\",\n    \"genre\": \"Action-adventure\",\n    \"releaseYear\": 2013,\n    \"createdAt\": \"2026-12-12T19:51:44.939Z\",\n    \"updatedAt\": \"2026-12-12T19:51:44.939Z\"\n  },\n  {\n    \"id\": 4,\n    \"title\": \"Stardew Valley\",\n    \"developer\": \"ConcernedApe\",\n    \"genre\": \"Simulation\",\n    \"releaseYear\": 2016,\n    \"createdAt\": \"2026-12-12T19:51:44.941Z\",\n    \"updatedAt\": \"2026-12-12T19:51:44.941Z\"\n  }\n]"
+            }
+          ]
+        },
+        {
+          "name": "Search by title and genre",
+          "request": {
+            "method": "GET",
+            "description": "Combine both filters.",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/games?q=Skyrim&genre=RPG",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "games"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "Skyrim"
+                },
+                {
+                  "key": "genre",
+                  "value": "RPG"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('JSON response', function () { pm.response.to.be.json; });"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "200 | Search by title and genre",
+              "originalRequest": {
+                "method": "GET",
+                "description": "Combine both filters.",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/games?q=Skyrim&genre=RPG",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "games"
+                  ],
+                  "query": [
+                    {
+                      "key": "q",
+                      "value": "Skyrim"
+                    },
+                    {
+                      "key": "genre",
+                      "value": "RPG"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "[\n  {\n    \"id\": 1,\n    \"title\": \"The Elder Scrolls V: Skyrim\",\n    \"developer\": \"Bethesda Game Studios\",\n    \"genre\": \"RPG\",\n    \"releaseYear\": 2011,\n    \"createdAt\": \"2026-12-12T19:51:44.931Z\",\n    \"updatedAt\": \"2026-12-12T19:51:44.931Z\"\n  }\n]"
+            }
+          ]
+        },
+        {
+          "name": "Block player catalog changes",
+          "request": {
+            "method": "POST",
+            "description": "Player cannot create games.",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{playerToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/games",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "games"
+              ]
+            },
             "body": {
               "mode": "raw",
               "raw": "{\n  \"title\": \"Portal 2\",\n  \"developer\": \"Valve\",\n  \"genre\": \"Puzzle\",\n  \"releaseYear\": 2011\n}",
@@ -431,19 +1298,145 @@
               }
             }
           },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 403', function () { pm.response.to.have.status(403); });",
+                  "pm.test('JSON response', function () { pm.response.to.be.json; });",
+                  "pm.test('Useful error', () => pm.expect(pm.response.json().error).to.be.a('string'));"
+                ]
+              }
+            }
+          ],
           "response": [
             {
-              "name": "Successful POST - games",
+              "name": "403 | Block player catalog changes",
               "originalRequest": {
                 "method": "POST",
+                "description": "Player cannot create games.",
                 "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{playerToken}}"
+                  },
                   {
                     "key": "Content-Type",
                     "value": "application/json"
                   }
                 ],
-                "url": "{{baseUrl}}/api/games",
-                "description": "Create games. POST returns 201; other successful actions return 200. ",
+                "url": {
+                  "raw": "{{baseUrl}}/api/games",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "games"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"title\": \"Portal 2\",\n  \"developer\": \"Valve\",\n  \"genre\": \"Puzzle\",\n  \"releaseYear\": 2011\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"error\": \"Admin access required.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Create game",
+          "request": {
+            "method": "POST",
+            "description": "Admin. Supply title, developer, genre and integer releaseYear.",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/games",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "games"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Portal 2\",\n  \"developer\": \"Valve\",\n  \"genre\": \"Puzzle\",\n  \"releaseYear\": 2011\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 201', function () { pm.response.to.have.status(201); });",
+                  "pm.test('JSON response', function () { pm.response.to.be.json; });",
+                  "if (pm.response.code === 201) {",
+                  "  const body = pm.response.json();",
+                  "  pm.collectionVariables.set('gameId', body.id);",
+                  "} else { pm.execution.setNextRequest(null); }"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "201 | Create game",
+              "originalRequest": {
+                "method": "POST",
+                "description": "Admin. Supply title, developer, genre and integer releaseYear.",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{adminToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/games",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "games"
+                  ]
+                },
                 "body": {
                   "mode": "raw",
                   "raw": "{\n  \"title\": \"Portal 2\",\n  \"developer\": \"Valve\",\n  \"genre\": \"Puzzle\",\n  \"releaseYear\": 2011\n}",
@@ -456,65 +1449,108 @@
               },
               "status": "Created",
               "code": 201,
-              "_postman_previewlanguage": "json",
               "header": [
                 {
                   "key": "Content-Type",
-                  "value": "application/json"
+                  "value": "application/json; charset=utf-8"
                 }
               ],
-              "body": "{\n  \"id\": 2,\n  \"title\": \"Portal 2\",\n  \"developer\": \"Valve\",\n  \"genre\": \"Puzzle\",\n  \"releaseYear\": 2011,\n  \"updatedAt\": \"2026-12-12T14:32:05.309Z\",\n  \"createdAt\": \"2026-12-12T14:32:05.309Z\"\n}"
-            },
-            {
-              "name": "Error 400 - Invalid fields",
-              "originalRequest": {
-                "method": "POST",
-                "header": [
-                  {
-                    "key": "Content-Type",
-                    "value": "application/json"
-                  }
-                ],
-                "url": "{{baseUrl}}/api/games",
-                "description": "Create games. POST returns 201; other successful actions return 200. ",
-                "body": {
-                  "mode": "raw",
-                  "raw": "{}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                }
-              },
-              "status": "Bad Request",
-              "code": 400,
               "_postman_previewlanguage": "json",
-              "header": [
-                {
-                  "key": "Content-Type",
-                  "value": "application/json"
-                }
-              ],
-              "body": "{\n  \"error\": \"Provide title, developer, genre, and integer releaseYear (1950–2100).\"\n}"
+              "body": "{\n  \"id\": 5,\n  \"title\": \"Portal 2\",\n  \"developer\": \"Valve\",\n  \"genre\": \"Puzzle\",\n  \"releaseYear\": 2011,\n  \"updatedAt\": \"2026-12-12T19:51:45.078Z\",\n  \"createdAt\": \"2026-12-12T19:51:45.078Z\"\n}"
             }
           ]
         },
         {
-          "name": "Update games",
+          "name": "Get game",
+          "request": {
+            "method": "GET",
+            "description": "Public. Look up a single catalog ID.",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/games/{{gameId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "games",
+                "{{gameId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('JSON response', function () { pm.response.to.be.json; });"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "200 | Get game",
+              "originalRequest": {
+                "method": "GET",
+                "description": "Public. Look up a single catalog ID.",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/games/{{gameId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "games",
+                    "{{gameId}}"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"id\": 5,\n  \"title\": \"Portal 2\",\n  \"developer\": \"Valve\",\n  \"genre\": \"Puzzle\",\n  \"releaseYear\": 2011,\n  \"createdAt\": \"2026-12-12T19:51:45.078Z\",\n  \"updatedAt\": \"2026-12-12T19:51:45.078Z\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Edit game",
           "request": {
             "method": "PUT",
+            "description": "Admin. Replace all four fields.",
             "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
               {
                 "key": "Content-Type",
                 "value": "application/json"
               }
             ],
-            "url": "{{baseUrl}}/api/games/1",
-            "description": "Update games. POST returns 201; other successful actions return 200. Include all required fields; omitted optional fields reset to defaults.",
+            "url": {
+              "raw": "{{baseUrl}}/api/games/{{gameId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "games",
+                "{{gameId}}"
+              ]
+            },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"title\": \"Portal 2\",\n  \"developer\": \"Valve\",\n  \"genre\": \"Puzzle\",\n  \"releaseYear\": 2011\n}",
+              "raw": "{\n  \"title\": \"Portal 2\",\n  \"developer\": \"Valve\",\n  \"genre\": \"Puzzle-platformer\",\n  \"releaseYear\": 2011\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -522,223 +1558,102 @@
               }
             }
           },
-          "response": [
+          "event": [
             {
-              "name": "Successful PUT - games",
-              "originalRequest": {
-                "method": "PUT",
-                "header": [
-                  {
-                    "key": "Content-Type",
-                    "value": "application/json"
-                  }
-                ],
-                "url": "{{baseUrl}}/api/games/1",
-                "description": "Update games. POST returns 201; other successful actions return 200. Include all required fields; omitted optional fields reset to defaults.",
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n  \"title\": \"Portal 2\",\n  \"developer\": \"Valve\",\n  \"genre\": \"Puzzle\",\n  \"releaseYear\": 2011\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                }
-              },
-              "status": "OK",
-              "code": 200,
-              "_postman_previewlanguage": "json",
-              "header": [
-                {
-                  "key": "Content-Type",
-                  "value": "application/json"
-                }
-              ],
-              "body": "{\n  \"id\": 1,\n  \"title\": \"Portal 2\",\n  \"developer\": \"Valve\",\n  \"genre\": \"Puzzle\",\n  \"releaseYear\": 2011,\n  \"createdAt\": \"2026-12-12T14:32:05.313Z\",\n  \"updatedAt\": \"2026-12-12T14:32:05.316Z\"\n}"
-            },
-            {
-              "name": "Error 400 - Invalid fields",
-              "originalRequest": {
-                "method": "PUT",
-                "header": [
-                  {
-                    "key": "Content-Type",
-                    "value": "application/json"
-                  }
-                ],
-                "url": "{{baseUrl}}/api/games/1",
-                "description": "Update games. POST returns 201; other successful actions return 200. Include all required fields; omitted optional fields reset to defaults.",
-                "body": {
-                  "mode": "raw",
-                  "raw": "{}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                }
-              },
-              "status": "Bad Request",
-              "code": 400,
-              "_postman_previewlanguage": "json",
-              "header": [
-                {
-                  "key": "Content-Type",
-                  "value": "application/json"
-                }
-              ],
-              "body": "{\n  \"error\": \"Provide title, developer, genre, and integer releaseYear (1950–2100).\"\n}"
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('JSON response', function () { pm.response.to.be.json; });"
+                ]
+              }
             }
-          ]
-        },
-        {
-          "name": "Delete games",
-          "request": {
-            "method": "DELETE",
-            "header": [],
-            "url": "{{baseUrl}}/api/games/1",
-            "description": "Delete games. POST returns 201; other successful actions return 200. "
-          },
+          ],
           "response": [
             {
-              "name": "Successful DELETE - games",
+              "name": "200 | Edit game",
               "originalRequest": {
-                "method": "DELETE",
-                "header": [],
-                "url": "{{baseUrl}}/api/games/1",
-                "description": "Delete games. POST returns 201; other successful actions return 200. "
+                "method": "PUT",
+                "description": "Admin. Replace all four fields.",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{adminToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/games/{{gameId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "games",
+                    "{{gameId}}"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"title\": \"Portal 2\",\n  \"developer\": \"Valve\",\n  \"genre\": \"Puzzle-platformer\",\n  \"releaseYear\": 2011\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
               },
               "status": "OK",
               "code": 200,
-              "_postman_previewlanguage": "json",
               "header": [
                 {
                   "key": "Content-Type",
-                  "value": "application/json"
+                  "value": "application/json; charset=utf-8"
                 }
               ],
-              "body": "{\n  \"message\": \"Resource deleted.\"\n}"
-            },
-            {
-              "name": "Error 404 - Resource not found",
-              "originalRequest": {
-                "method": "DELETE",
-                "header": [],
-                "url": "{{baseUrl}}/api/games/999999",
-                "description": "Delete games. POST returns 201; other successful actions return 200. "
-              },
-              "status": "Not Found",
-              "code": 404,
               "_postman_previewlanguage": "json",
-              "header": [
-                {
-                  "key": "Content-Type",
-                  "value": "application/json"
-                }
-              ],
-              "body": "{\n  \"error\": \"Resource not found.\"\n}"
+              "body": "{\n  \"id\": 5,\n  \"title\": \"Portal 2\",\n  \"developer\": \"Valve\",\n  \"genre\": \"Puzzle-platformer\",\n  \"releaseYear\": 2011,\n  \"createdAt\": \"2026-12-12T19:51:45.078Z\",\n  \"updatedAt\": \"2026-12-12T19:51:45.087Z\"\n}"
             }
           ]
         }
       ]
     },
     {
-      "name": "backlog",
+      "name": "04 • My backlog",
+      "description": "Each account sees only its own entries. Omit userId. PUT replaces all editable fields.",
       "item": [
         {
-          "name": "List all backlog",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": "{{baseUrl}}/api/backlog",
-            "description": "List all backlog. userId and gameId reference existing records. POST returns 201; other successful actions return 200. "
-          },
-          "response": [
-            {
-              "name": "Successful GET - backlog",
-              "originalRequest": {
-                "method": "GET",
-                "header": [],
-                "url": "{{baseUrl}}/api/backlog",
-                "description": "List all backlog. userId and gameId reference existing records. POST returns 201; other successful actions return 200. "
-              },
-              "status": "OK",
-              "code": 200,
-              "_postman_previewlanguage": "json",
-              "header": [
-                {
-                  "key": "Content-Type",
-                  "value": "application/json"
-                }
-              ],
-              "body": "[\n  {\n    \"id\": 1,\n    \"status\": \"playing\",\n    \"hoursPlayed\": 42,\n    \"rating\": null,\n    \"notes\": \"\",\n    \"createdAt\": \"2026-12-12T14:32:05.327Z\",\n    \"updatedAt\": \"2026-12-12T14:32:05.327Z\",\n    \"userId\": 1,\n    \"gameId\": 1,\n    \"User\": {\n      \"id\": 1,\n      \"username\": \"Logan\",\n      \"email\": \"logan@example.com\",\n      \"createdAt\": \"2026-12-12T14:32:05.326Z\",\n      \"updatedAt\": \"2026-12-12T14:32:05.326Z\"\n    },\n    \"Game\": {\n      \"id\": 1,\n      \"title\": \"Skyrim\",\n      \"developer\": \"Bethesda Game Studios\",\n      \"genre\": \"RPG\",\n      \"releaseYear\": 2011,\n      \"createdAt\": \"2026-12-12T14:32:05.327Z\",\n      \"updatedAt\": \"2026-12-12T14:32:05.327Z\"\n    }\n  }\n]"
-            }
-          ]
-        },
-        {
-          "name": "Get one backlog",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": "{{baseUrl}}/api/backlog/1",
-            "description": "Get one backlog. userId and gameId reference existing records. POST returns 201; other successful actions return 200. "
-          },
-          "response": [
-            {
-              "name": "Successful GET - backlog",
-              "originalRequest": {
-                "method": "GET",
-                "header": [],
-                "url": "{{baseUrl}}/api/backlog/1",
-                "description": "Get one backlog. userId and gameId reference existing records. POST returns 201; other successful actions return 200. "
-              },
-              "status": "OK",
-              "code": 200,
-              "_postman_previewlanguage": "json",
-              "header": [
-                {
-                  "key": "Content-Type",
-                  "value": "application/json"
-                }
-              ],
-              "body": "{\n  \"id\": 1,\n  \"status\": \"playing\",\n  \"hoursPlayed\": 42,\n  \"rating\": null,\n  \"notes\": \"\",\n  \"createdAt\": \"2026-12-12T14:32:05.338Z\",\n  \"updatedAt\": \"2026-12-12T14:32:05.338Z\",\n  \"userId\": 1,\n  \"gameId\": 1,\n  \"User\": {\n    \"id\": 1,\n    \"username\": \"Logan\",\n    \"email\": \"logan@example.com\",\n    \"createdAt\": \"2026-12-12T14:32:05.337Z\",\n    \"updatedAt\": \"2026-12-12T14:32:05.337Z\"\n  },\n  \"Game\": {\n    \"id\": 1,\n    \"title\": \"Skyrim\",\n    \"developer\": \"Bethesda Game Studios\",\n    \"genre\": \"RPG\",\n    \"releaseYear\": 2011,\n    \"createdAt\": \"2026-12-12T14:32:05.338Z\",\n    \"updatedAt\": \"2026-12-12T14:32:05.338Z\"\n  }\n}"
-            },
-            {
-              "name": "Error 404 - Resource not found",
-              "originalRequest": {
-                "method": "GET",
-                "header": [],
-                "url": "{{baseUrl}}/api/backlog/999999",
-                "description": "Get one backlog. userId and gameId reference existing records. POST returns 201; other successful actions return 200. "
-              },
-              "status": "Not Found",
-              "code": 404,
-              "_postman_previewlanguage": "json",
-              "header": [
-                {
-                  "key": "Content-Type",
-                  "value": "application/json"
-                }
-              ],
-              "body": "{\n  \"error\": \"Resource not found.\"\n}"
-            }
-          ]
-        },
-        {
-          "name": "Create backlog",
+          "name": "Reject invalid rating",
           "request": {
             "method": "POST",
+            "description": "Ratings must be integers from 1 to 10 or null.",
             "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{playerToken}}"
+              },
               {
                 "key": "Content-Type",
                 "value": "application/json"
               }
             ],
-            "url": "{{baseUrl}}/api/backlog",
-            "description": "Create backlog. userId and gameId reference existing records. POST returns 201; other successful actions return 200. ",
+            "url": {
+              "raw": "{{baseUrl}}/api/backlog",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "backlog"
+              ]
+            },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"userId\": 1,\n  \"gameId\": 1,\n  \"status\": \"playing\",\n  \"hoursPlayed\": 10,\n  \"rating\": 9,\n  \"notes\": \"Enjoying this game.\"\n}",
+              "raw": "{\n  \"gameId\": {{gameId}},\n  \"status\": \"playing\",\n  \"hoursPlayed\": 4,\n  \"notes\": \"Finish co-op next.\",\n  \"rating\": 12\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -746,22 +1661,148 @@
               }
             }
           },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 400', function () { pm.response.to.have.status(400); });",
+                  "pm.test('JSON response', function () { pm.response.to.be.json; });",
+                  "pm.test('Useful error', () => pm.expect(pm.response.json().error).to.be.a('string'));"
+                ]
+              }
+            }
+          ],
           "response": [
             {
-              "name": "Successful POST - backlog",
+              "name": "400 | Reject invalid rating",
               "originalRequest": {
                 "method": "POST",
+                "description": "Ratings must be integers from 1 to 10 or null.",
                 "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{playerToken}}"
+                  },
                   {
                     "key": "Content-Type",
                     "value": "application/json"
                   }
                 ],
-                "url": "{{baseUrl}}/api/backlog",
-                "description": "Create backlog. userId and gameId reference existing records. POST returns 201; other successful actions return 200. ",
+                "url": {
+                  "raw": "{{baseUrl}}/api/backlog",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "backlog"
+                  ]
+                },
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"userId\": 1,\n  \"gameId\": 1,\n  \"status\": \"playing\",\n  \"hoursPlayed\": 10,\n  \"rating\": 9,\n  \"notes\": \"Enjoying this game.\"\n}",
+                  "raw": "{\n  \"gameId\": {{gameId}},\n  \"status\": \"playing\",\n  \"hoursPlayed\": 4,\n  \"notes\": \"Finish co-op next.\",\n  \"rating\": 12\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"error\": \"Rate from 1 to 10 or use null.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Start playing",
+          "request": {
+            "method": "POST",
+            "description": "Only gameId is required. Add optional status, hoursPlayed, notes and rating.",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{playerToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/backlog",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "backlog"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"gameId\": {{gameId}},\n  \"status\": \"playing\",\n  \"hoursPlayed\": 4,\n  \"notes\": \"Finish co-op next.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 201', function () { pm.response.to.have.status(201); });",
+                  "pm.test('JSON response', function () { pm.response.to.be.json; });",
+                  "if (pm.response.code === 201) {",
+                  "  const body = pm.response.json();",
+                  "  pm.collectionVariables.set('entryId', body.id);",
+                  "} else { pm.execution.setNextRequest(null); }"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "201 | Start playing",
+              "originalRequest": {
+                "method": "POST",
+                "description": "Only gameId is required. Add optional status, hoursPlayed, notes and rating.",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{playerToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/backlog",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "backlog"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"gameId\": {{gameId}},\n  \"status\": \"playing\",\n  \"hoursPlayed\": 4,\n  \"notes\": \"Finish co-op next.\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -771,65 +1812,45 @@
               },
               "status": "Created",
               "code": 201,
-              "_postman_previewlanguage": "json",
               "header": [
                 {
                   "key": "Content-Type",
-                  "value": "application/json"
+                  "value": "application/json; charset=utf-8"
                 }
               ],
-              "body": "{\n  \"id\": 2,\n  \"userId\": 1,\n  \"gameId\": 1,\n  \"status\": \"playing\",\n  \"hoursPlayed\": 10,\n  \"rating\": 9,\n  \"notes\": \"Enjoying this game.\",\n  \"updatedAt\": \"2026-12-12T14:32:05.353Z\",\n  \"createdAt\": \"2026-12-12T14:32:05.353Z\"\n}"
-            },
-            {
-              "name": "Error 400 - Invalid fields",
-              "originalRequest": {
-                "method": "POST",
-                "header": [
-                  {
-                    "key": "Content-Type",
-                    "value": "application/json"
-                  }
-                ],
-                "url": "{{baseUrl}}/api/backlog",
-                "description": "Create backlog. userId and gameId reference existing records. POST returns 201; other successful actions return 200. ",
-                "body": {
-                  "mode": "raw",
-                  "raw": "{}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                }
-              },
-              "status": "Bad Request",
-              "code": 400,
               "_postman_previewlanguage": "json",
-              "header": [
-                {
-                  "key": "Content-Type",
-                  "value": "application/json"
-                }
-              ],
-              "body": "{\n  \"error\": \"userId and gameId must be positive integer IDs.\"\n}"
+              "body": "{\n  \"id\": 6,\n  \"gameId\": 5,\n  \"hoursPlayed\": 4,\n  \"rating\": null,\n  \"notes\": \"Finish co-op next.\",\n  \"status\": \"playing\",\n  \"userId\": 5,\n  \"updatedAt\": \"2026-12-12T19:51:45.095Z\",\n  \"createdAt\": \"2026-12-12T19:51:45.095Z\"\n}"
             }
           ]
         },
         {
-          "name": "Update backlog",
+          "name": "Prevent duplicate",
           "request": {
-            "method": "PUT",
+            "method": "POST",
+            "description": "Only one entry per player and game.",
             "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{playerToken}}"
+              },
               {
                 "key": "Content-Type",
                 "value": "application/json"
               }
             ],
-            "url": "{{baseUrl}}/api/backlog/1",
-            "description": "Update backlog. userId and gameId reference existing records. POST returns 201; other successful actions return 200. Include all required fields; omitted optional fields reset to defaults.",
+            "url": {
+              "raw": "{{baseUrl}}/api/backlog",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "backlog"
+              ]
+            },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"userId\": 1,\n  \"gameId\": 1,\n  \"status\": \"playing\",\n  \"hoursPlayed\": 10,\n  \"rating\": 9,\n  \"notes\": \"Enjoying this game.\"\n}",
+              "raw": "{\n  \"gameId\": {{gameId}},\n  \"status\": \"playing\",\n  \"hoursPlayed\": 4,\n  \"notes\": \"Finish co-op next.\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -837,22 +1858,48 @@
               }
             }
           },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 409', function () { pm.response.to.have.status(409); });",
+                  "pm.test('JSON response', function () { pm.response.to.be.json; });",
+                  "pm.test('Useful error', () => pm.expect(pm.response.json().error).to.be.a('string'));"
+                ]
+              }
+            }
+          ],
           "response": [
             {
-              "name": "Successful PUT - backlog",
+              "name": "409 | Prevent duplicate",
               "originalRequest": {
-                "method": "PUT",
+                "method": "POST",
+                "description": "Only one entry per player and game.",
                 "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{playerToken}}"
+                  },
                   {
                     "key": "Content-Type",
                     "value": "application/json"
                   }
                 ],
-                "url": "{{baseUrl}}/api/backlog/1",
-                "description": "Update backlog. userId and gameId reference existing records. POST returns 201; other successful actions return 200. Include all required fields; omitted optional fields reset to defaults.",
+                "url": {
+                  "raw": "{{baseUrl}}/api/backlog",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "backlog"
+                  ]
+                },
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"userId\": 1,\n  \"gameId\": 1,\n  \"status\": \"playing\",\n  \"hoursPlayed\": 10,\n  \"rating\": 9,\n  \"notes\": \"Enjoying this game.\"\n}",
+                  "raw": "{\n  \"gameId\": {{gameId}},\n  \"status\": \"playing\",\n  \"hoursPlayed\": 4,\n  \"notes\": \"Finish co-op next.\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -860,98 +1907,846 @@
                   }
                 }
               },
-              "status": "OK",
-              "code": 200,
-              "_postman_previewlanguage": "json",
+              "status": "Conflict",
+              "code": 409,
               "header": [
                 {
                   "key": "Content-Type",
-                  "value": "application/json"
+                  "value": "application/json; charset=utf-8"
                 }
               ],
-              "body": "{\n  \"id\": 1,\n  \"status\": \"playing\",\n  \"hoursPlayed\": 10,\n  \"rating\": 9,\n  \"notes\": \"Enjoying this game.\",\n  \"createdAt\": \"2026-12-12T14:32:05.359Z\",\n  \"updatedAt\": \"2026-12-12T14:32:05.363Z\",\n  \"userId\": 1,\n  \"gameId\": 1\n}"
-            },
-            {
-              "name": "Error 400 - Invalid fields",
-              "originalRequest": {
-                "method": "PUT",
-                "header": [
-                  {
-                    "key": "Content-Type",
-                    "value": "application/json"
-                  }
-                ],
-                "url": "{{baseUrl}}/api/backlog/1",
-                "description": "Update backlog. userId and gameId reference existing records. POST returns 201; other successful actions return 200. Include all required fields; omitted optional fields reset to defaults.",
-                "body": {
-                  "mode": "raw",
-                  "raw": "{}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                }
-              },
-              "status": "Bad Request",
-              "code": 400,
               "_postman_previewlanguage": "json",
-              "header": [
-                {
-                  "key": "Content-Type",
-                  "value": "application/json"
-                }
-              ],
-              "body": "{\n  \"error\": \"userId and gameId must be positive integer IDs.\"\n}"
+              "body": "{\n  \"error\": \"Username/email already exists, or that game is already in this user’s backlog.\"\n}"
             }
           ]
         },
         {
-          "name": "Delete backlog",
+          "name": "List my games",
           "request": {
-            "method": "DELETE",
-            "header": [],
-            "url": "{{baseUrl}}/api/backlog/1",
-            "description": "Delete backlog. userId and gameId reference existing records. POST returns 201; other successful actions return 200. "
+            "method": "GET",
+            "description": "Includes game details.",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{playerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/backlog",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "backlog"
+              ]
+            }
           },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('JSON response', function () { pm.response.to.be.json; });"
+                ]
+              }
+            }
+          ],
           "response": [
             {
-              "name": "Successful DELETE - backlog",
+              "name": "200 | List my games",
               "originalRequest": {
-                "method": "DELETE",
-                "header": [],
-                "url": "{{baseUrl}}/api/backlog/1",
-                "description": "Delete backlog. userId and gameId reference existing records. POST returns 201; other successful actions return 200. "
+                "method": "GET",
+                "description": "Includes game details.",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{playerToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/backlog",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "backlog"
+                  ]
+                }
               },
               "status": "OK",
               "code": 200,
-              "_postman_previewlanguage": "json",
               "header": [
                 {
                   "key": "Content-Type",
-                  "value": "application/json"
+                  "value": "application/json; charset=utf-8"
                 }
               ],
-              "body": "{\n  \"message\": \"Resource deleted.\"\n}"
-            },
+              "_postman_previewlanguage": "json",
+              "body": "[\n  {\n    \"id\": 6,\n    \"status\": \"playing\",\n    \"hoursPlayed\": 4,\n    \"rating\": null,\n    \"notes\": \"Finish co-op next.\",\n    \"createdAt\": \"2026-12-12T19:51:45.095Z\",\n    \"updatedAt\": \"2026-12-12T19:51:45.095Z\",\n    \"userId\": 5,\n    \"gameId\": 5,\n    \"Game\": {\n      \"id\": 5,\n      \"title\": \"Portal 2\",\n      \"developer\": \"Valve\",\n      \"genre\": \"Puzzle-platformer\",\n      \"releaseYear\": 2011,\n      \"createdAt\": \"2026-12-12T19:51:45.078Z\",\n      \"updatedAt\": \"2026-12-12T19:51:45.087Z\"\n    }\n  }\n]"
+            }
+          ]
+        },
+        {
+          "name": "Show in-progress games",
+          "request": {
+            "method": "GET",
+            "description": "Filter by an exact status.",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{playerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/backlog?status=playing",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "backlog"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "playing"
+                }
+              ]
+            }
+          },
+          "event": [
             {
-              "name": "Error 404 - Resource not found",
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('JSON response', function () { pm.response.to.be.json; });"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "200 | Show in-progress games",
               "originalRequest": {
-                "method": "DELETE",
-                "header": [],
-                "url": "{{baseUrl}}/api/backlog/999999",
-                "description": "Delete backlog. userId and gameId reference existing records. POST returns 201; other successful actions return 200. "
+                "method": "GET",
+                "description": "Filter by an exact status.",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{playerToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/backlog?status=playing",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "backlog"
+                  ],
+                  "query": [
+                    {
+                      "key": "status",
+                      "value": "playing"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "[\n  {\n    \"id\": 6,\n    \"status\": \"playing\",\n    \"hoursPlayed\": 4,\n    \"rating\": null,\n    \"notes\": \"Finish co-op next.\",\n    \"createdAt\": \"2026-12-12T19:51:45.095Z\",\n    \"updatedAt\": \"2026-12-12T19:51:45.095Z\",\n    \"userId\": 5,\n    \"gameId\": 5,\n    \"Game\": {\n      \"id\": 5,\n      \"title\": \"Portal 2\",\n      \"developer\": \"Valve\",\n      \"genre\": \"Puzzle-platformer\",\n      \"releaseYear\": 2011,\n      \"createdAt\": \"2026-12-12T19:51:45.078Z\",\n      \"updatedAt\": \"2026-12-12T19:51:45.087Z\"\n    }\n  }\n]"
+            }
+          ]
+        },
+        {
+          "name": "Read my entry",
+          "request": {
+            "method": "GET",
+            "description": "Use the entry ID, distinct from the game ID.",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{playerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/backlog/{{entryId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "backlog",
+                "{{entryId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('JSON response', function () { pm.response.to.be.json; });"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "200 | Read my entry",
+              "originalRequest": {
+                "method": "GET",
+                "description": "Use the entry ID, distinct from the game ID.",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{playerToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/backlog/{{entryId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "backlog",
+                    "{{entryId}}"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"id\": 6,\n  \"status\": \"playing\",\n  \"hoursPlayed\": 4,\n  \"rating\": null,\n  \"notes\": \"Finish co-op next.\",\n  \"createdAt\": \"2026-12-12T19:51:45.095Z\",\n  \"updatedAt\": \"2026-12-12T19:51:45.095Z\",\n  \"userId\": 5,\n  \"gameId\": 5,\n  \"Game\": {\n    \"id\": 5,\n    \"title\": \"Portal 2\",\n    \"developer\": \"Valve\",\n    \"genre\": \"Puzzle-platformer\",\n    \"releaseYear\": 2011,\n    \"createdAt\": \"2026-12-12T19:51:45.078Z\",\n    \"updatedAt\": \"2026-12-12T19:51:45.087Z\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Protect private notes",
+          "request": {
+            "method": "GET",
+            "description": "Another account cannot see this entry, even as admin.",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/backlog/{{entryId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "backlog",
+                "{{entryId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 404', function () { pm.response.to.have.status(404); });",
+                  "pm.test('JSON response', function () { pm.response.to.be.json; });",
+                  "pm.test('Useful error', () => pm.expect(pm.response.json().error).to.be.a('string'));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "404 | Protect private notes",
+              "originalRequest": {
+                "method": "GET",
+                "description": "Another account cannot see this entry, even as admin.",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{adminToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/backlog/{{entryId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "backlog",
+                    "{{entryId}}"
+                  ]
+                }
               },
               "status": "Not Found",
               "code": 404,
-              "_postman_previewlanguage": "json",
               "header": [
                 {
                   "key": "Content-Type",
-                  "value": "application/json"
+                  "value": "application/json; charset=utf-8"
                 }
               ],
-              "body": "{\n  \"error\": \"Resource not found.\"\n}"
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"error\": \"Backlog entry not found.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Finish and rate",
+          "request": {
+            "method": "PUT",
+            "description": "Replace this entry and mark it finished.",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{playerToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/backlog/{{entryId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "backlog",
+                "{{entryId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"gameId\": {{gameId}},\n  \"status\": \"finished\",\n  \"hoursPlayed\": 12,\n  \"notes\": \"Finished co-op.\",\n  \"rating\": 9\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('JSON response', function () { pm.response.to.be.json; });"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "200 | Finish and rate",
+              "originalRequest": {
+                "method": "PUT",
+                "description": "Replace this entry and mark it finished.",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{playerToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/backlog/{{entryId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "backlog",
+                    "{{entryId}}"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"gameId\": {{gameId}},\n  \"status\": \"finished\",\n  \"hoursPlayed\": 12,\n  \"notes\": \"Finished co-op.\",\n  \"rating\": 9\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"id\": 6,\n  \"status\": \"finished\",\n  \"hoursPlayed\": 12,\n  \"rating\": 9,\n  \"notes\": \"Finished co-op.\",\n  \"createdAt\": \"2026-12-12T19:51:45.095Z\",\n  \"updatedAt\": \"2026-12-12T19:51:45.131Z\",\n  \"userId\": 5,\n  \"gameId\": 5,\n  \"Game\": {\n    \"id\": 5,\n    \"title\": \"Portal 2\",\n    \"developer\": \"Valve\",\n    \"genre\": \"Puzzle-platformer\",\n    \"releaseYear\": 2011,\n    \"createdAt\": \"2026-12-12T19:51:45.078Z\",\n    \"updatedAt\": \"2026-12-12T19:51:45.087Z\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Remove entry",
+          "request": {
+            "method": "DELETE",
+            "description": "Remove this entry without affecting the catalog.",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{playerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/backlog/{{entryId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "backlog",
+                "{{entryId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('JSON response', function () { pm.response.to.be.json; });"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "200 | Remove entry",
+              "originalRequest": {
+                "method": "DELETE",
+                "description": "Remove this entry without affecting the catalog.",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{playerToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/backlog/{{entryId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "backlog",
+                    "{{entryId}}"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"message\": \"Backlog entry deleted.\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "05 • Clean up and log out",
+      "description": "Remove only the test game and player created in this run. Logout revokes all tokens for that account.",
+      "item": [
+        {
+          "name": "Delete game",
+          "request": {
+            "method": "DELETE",
+            "description": "Admin only. Also removes linked backlog entries.",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/games/{{gameId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "games",
+                "{{gameId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('JSON response', function () { pm.response.to.be.json; });"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "200 | Delete game",
+              "originalRequest": {
+                "method": "DELETE",
+                "description": "Admin only. Also removes linked backlog entries.",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{adminToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/games/{{gameId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "games",
+                    "{{gameId}}"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"message\": \"Game deleted.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Player logout",
+          "request": {
+            "method": "POST",
+            "description": "Invalidate the player token.",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{playerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/logout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "logout"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('JSON response', function () { pm.response.to.be.json; });"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "200 | Player logout",
+              "originalRequest": {
+                "method": "POST",
+                "description": "Invalidate the player token.",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{playerToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/logout",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "logout"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"message\": \"Logged out on all devices.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Reject the logged-out token",
+          "request": {
+            "method": "GET",
+            "description": "An old token must fail.",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{playerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "me"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 401', function () { pm.response.to.have.status(401); });",
+                  "pm.test('JSON response', function () { pm.response.to.be.json; });",
+                  "pm.test('Useful error', () => pm.expect(pm.response.json().error).to.be.a('string'));",
+                  "pm.collectionVariables.unset('playerToken');"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "401 | Reject the logged-out token",
+              "originalRequest": {
+                "method": "GET",
+                "description": "An old token must fail.",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{playerToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/me",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "me"
+                  ]
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"error\": \"Please log in with a valid bearer token.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Delete test player",
+          "request": {
+            "method": "DELETE",
+            "description": "Admin removes the generated player.",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/{{playerId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "{{playerId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('JSON response', function () { pm.response.to.be.json; });"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "200 | Delete test player",
+              "originalRequest": {
+                "method": "DELETE",
+                "description": "Admin removes the generated player.",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{adminToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/users/{{playerId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "users",
+                    "{{playerId}}"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"message\": \"User deleted.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Admin logout",
+          "request": {
+            "method": "POST",
+            "description": "Invalidate admin tokens.",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/logout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "logout"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('JSON response', function () { pm.response.to.be.json; });",
+                  "pm.collectionVariables.unset('adminToken');"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "200 | Admin logout",
+              "originalRequest": {
+                "method": "POST",
+                "description": "Invalidate admin tokens.",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{adminToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/logout",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "logout"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"message\": \"Logged out on all devices.\"\n}"
             }
           ]
         }
