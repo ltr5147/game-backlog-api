@@ -2,6 +2,8 @@
 
 Logan Runyan | Application Development I: Backend
 
+https://www.postman.com/ltr5147-9772873/game-backlog-api/collection/z15u531/game-backlog-api-mvp
+
 A place to track games you want to play, what you are playing, and what you have finished. Users share a game catalog but keep separate backlog entries with hours, ratings, and notes. This matches my final-project proposal and my interest in games like Skyrim, Fallout, and GTA.
 
 This MVP runs locally. Authentication and player/admin permissions are planned for the final version; all MVP routes are currently public. User profiles do not contain passwords or pretend to be authenticated accounts.
