@@ -1,0 +1,961 @@
+{
+  "info": {
+    "name": "Game Backlog API - MVP",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Logan Runyan - Users, games, and backlog CRUD. Start the local server, then use baseUrl. No authentication in this MVP. Saved examples were generated with real Supertest requests against a separate in-memory database. PUT requires complete required fields. 400 invalid input; 404 missing; 409 duplicate. Deletes cascade from users/games to backlog entries."
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "users",
+      "item": [
+        {
+          "name": "List all users",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/users",
+            "description": "List all users. POST returns 201; other successful actions return 200. "
+          },
+          "response": [
+            {
+              "name": "Successful GET - users",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/api/users",
+                "description": "List all users. POST returns 201; other successful actions return 200. "
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "[\n  {\n    \"id\": 1,\n    \"username\": \"Logan\",\n    \"email\": \"logan@example.com\",\n    \"createdAt\": \"2026-12-12T14:32:05.225Z\",\n    \"updatedAt\": \"2026-12-12T14:32:05.225Z\"\n  }\n]"
+            }
+          ]
+        },
+        {
+          "name": "Get one users",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/users/1",
+            "description": "Get one users. POST returns 201; other successful actions return 200. "
+          },
+          "response": [
+            {
+              "name": "Successful GET - users",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/api/users/1",
+                "description": "Get one users. POST returns 201; other successful actions return 200. "
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"id\": 1,\n  \"username\": \"Logan\",\n  \"email\": \"logan@example.com\",\n  \"createdAt\": \"2026-12-12T14:32:05.250Z\",\n  \"updatedAt\": \"2026-12-12T14:32:05.250Z\"\n}"
+            },
+            {
+              "name": "Error 404 - Resource not found",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/api/users/999999",
+                "description": "Get one users. POST returns 201; other successful actions return 200. "
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"error\": \"Resource not found.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Create users",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/users",
+            "description": "Create users. POST returns 201; other successful actions return 200. ",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"PortfolioPlayer\",\n  \"email\": \"player@example.com\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "Successful POST - users",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/api/users",
+                "description": "Create users. POST returns 201; other successful actions return 200. ",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"username\": \"PortfolioPlayer\",\n  \"email\": \"player@example.com\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"id\": 2,\n  \"username\": \"PortfolioPlayer\",\n  \"email\": \"player@example.com\",\n  \"updatedAt\": \"2026-12-12T14:32:05.270Z\",\n  \"createdAt\": \"2026-12-12T14:32:05.270Z\"\n}"
+            },
+            {
+              "name": "Error 400 - Invalid fields",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/api/users",
+                "description": "Create users. POST returns 201; other successful actions return 200. ",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"error\": \"Provide username (1–100 characters) and a valid email.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Update users",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/users/1",
+            "description": "Update users. POST returns 201; other successful actions return 200. Include all required fields; omitted optional fields reset to defaults.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"PortfolioPlayer\",\n  \"email\": \"player@example.com\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "Successful PUT - users",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/api/users/1",
+                "description": "Update users. POST returns 201; other successful actions return 200. Include all required fields; omitted optional fields reset to defaults.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"username\": \"PortfolioPlayer\",\n  \"email\": \"player@example.com\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"id\": 1,\n  \"username\": \"PortfolioPlayer\",\n  \"email\": \"player@example.com\",\n  \"createdAt\": \"2026-12-12T14:32:05.275Z\",\n  \"updatedAt\": \"2026-12-12T14:32:05.280Z\"\n}"
+            },
+            {
+              "name": "Error 400 - Invalid fields",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/api/users/1",
+                "description": "Update users. POST returns 201; other successful actions return 200. Include all required fields; omitted optional fields reset to defaults.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"error\": \"Provide username (1–100 characters) and a valid email.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Delete users",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/users/1",
+            "description": "Delete users. POST returns 201; other successful actions return 200. "
+          },
+          "response": [
+            {
+              "name": "Successful DELETE - users",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [],
+                "url": "{{baseUrl}}/api/users/1",
+                "description": "Delete users. POST returns 201; other successful actions return 200. "
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Resource deleted.\"\n}"
+            },
+            {
+              "name": "Error 404 - Resource not found",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [],
+                "url": "{{baseUrl}}/api/users/999999",
+                "description": "Delete users. POST returns 201; other successful actions return 200. "
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"error\": \"Resource not found.\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "games",
+      "item": [
+        {
+          "name": "List all games",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/games",
+            "description": "List all games. POST returns 201; other successful actions return 200. "
+          },
+          "response": [
+            {
+              "name": "Successful GET - games",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/api/games",
+                "description": "List all games. POST returns 201; other successful actions return 200. "
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "[\n  {\n    \"id\": 1,\n    \"title\": \"Skyrim\",\n    \"developer\": \"Bethesda Game Studios\",\n    \"genre\": \"RPG\",\n    \"releaseYear\": 2011,\n    \"createdAt\": \"2026-12-12T14:32:05.295Z\",\n    \"updatedAt\": \"2026-12-12T14:32:05.295Z\"\n  }\n]"
+            }
+          ]
+        },
+        {
+          "name": "Get one games",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/games/1",
+            "description": "Get one games. POST returns 201; other successful actions return 200. "
+          },
+          "response": [
+            {
+              "name": "Successful GET - games",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/api/games/1",
+                "description": "Get one games. POST returns 201; other successful actions return 200. "
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"id\": 1,\n  \"title\": \"Skyrim\",\n  \"developer\": \"Bethesda Game Studios\",\n  \"genre\": \"RPG\",\n  \"releaseYear\": 2011,\n  \"createdAt\": \"2026-12-12T14:32:05.300Z\",\n  \"updatedAt\": \"2026-12-12T14:32:05.300Z\"\n}"
+            },
+            {
+              "name": "Error 404 - Resource not found",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/api/games/999999",
+                "description": "Get one games. POST returns 201; other successful actions return 200. "
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"error\": \"Resource not found.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Create games",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/games",
+            "description": "Create games. POST returns 201; other successful actions return 200. ",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Portal 2\",\n  \"developer\": \"Valve\",\n  \"genre\": \"Puzzle\",\n  \"releaseYear\": 2011\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "Successful POST - games",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/api/games",
+                "description": "Create games. POST returns 201; other successful actions return 200. ",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"title\": \"Portal 2\",\n  \"developer\": \"Valve\",\n  \"genre\": \"Puzzle\",\n  \"releaseYear\": 2011\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"id\": 2,\n  \"title\": \"Portal 2\",\n  \"developer\": \"Valve\",\n  \"genre\": \"Puzzle\",\n  \"releaseYear\": 2011,\n  \"updatedAt\": \"2026-12-12T14:32:05.309Z\",\n  \"createdAt\": \"2026-12-12T14:32:05.309Z\"\n}"
+            },
+            {
+              "name": "Error 400 - Invalid fields",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/api/games",
+                "description": "Create games. POST returns 201; other successful actions return 200. ",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"error\": \"Provide title, developer, genre, and integer releaseYear (1950–2100).\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Update games",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/games/1",
+            "description": "Update games. POST returns 201; other successful actions return 200. Include all required fields; omitted optional fields reset to defaults.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Portal 2\",\n  \"developer\": \"Valve\",\n  \"genre\": \"Puzzle\",\n  \"releaseYear\": 2011\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "Successful PUT - games",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/api/games/1",
+                "description": "Update games. POST returns 201; other successful actions return 200. Include all required fields; omitted optional fields reset to defaults.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"title\": \"Portal 2\",\n  \"developer\": \"Valve\",\n  \"genre\": \"Puzzle\",\n  \"releaseYear\": 2011\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"id\": 1,\n  \"title\": \"Portal 2\",\n  \"developer\": \"Valve\",\n  \"genre\": \"Puzzle\",\n  \"releaseYear\": 2011,\n  \"createdAt\": \"2026-12-12T14:32:05.313Z\",\n  \"updatedAt\": \"2026-12-12T14:32:05.316Z\"\n}"
+            },
+            {
+              "name": "Error 400 - Invalid fields",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/api/games/1",
+                "description": "Update games. POST returns 201; other successful actions return 200. Include all required fields; omitted optional fields reset to defaults.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"error\": \"Provide title, developer, genre, and integer releaseYear (1950–2100).\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Delete games",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/games/1",
+            "description": "Delete games. POST returns 201; other successful actions return 200. "
+          },
+          "response": [
+            {
+              "name": "Successful DELETE - games",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [],
+                "url": "{{baseUrl}}/api/games/1",
+                "description": "Delete games. POST returns 201; other successful actions return 200. "
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Resource deleted.\"\n}"
+            },
+            {
+              "name": "Error 404 - Resource not found",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [],
+                "url": "{{baseUrl}}/api/games/999999",
+                "description": "Delete games. POST returns 201; other successful actions return 200. "
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"error\": \"Resource not found.\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "backlog",
+      "item": [
+        {
+          "name": "List all backlog",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/backlog",
+            "description": "List all backlog. userId and gameId reference existing records. POST returns 201; other successful actions return 200. "
+          },
+          "response": [
+            {
+              "name": "Successful GET - backlog",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/api/backlog",
+                "description": "List all backlog. userId and gameId reference existing records. POST returns 201; other successful actions return 200. "
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "[\n  {\n    \"id\": 1,\n    \"status\": \"playing\",\n    \"hoursPlayed\": 42,\n    \"rating\": null,\n    \"notes\": \"\",\n    \"createdAt\": \"2026-12-12T14:32:05.327Z\",\n    \"updatedAt\": \"2026-12-12T14:32:05.327Z\",\n    \"userId\": 1,\n    \"gameId\": 1,\n    \"User\": {\n      \"id\": 1,\n      \"username\": \"Logan\",\n      \"email\": \"logan@example.com\",\n      \"createdAt\": \"2026-12-12T14:32:05.326Z\",\n      \"updatedAt\": \"2026-12-12T14:32:05.326Z\"\n    },\n    \"Game\": {\n      \"id\": 1,\n      \"title\": \"Skyrim\",\n      \"developer\": \"Bethesda Game Studios\",\n      \"genre\": \"RPG\",\n      \"releaseYear\": 2011,\n      \"createdAt\": \"2026-12-12T14:32:05.327Z\",\n      \"updatedAt\": \"2026-12-12T14:32:05.327Z\"\n    }\n  }\n]"
+            }
+          ]
+        },
+        {
+          "name": "Get one backlog",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/backlog/1",
+            "description": "Get one backlog. userId and gameId reference existing records. POST returns 201; other successful actions return 200. "
+          },
+          "response": [
+            {
+              "name": "Successful GET - backlog",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/api/backlog/1",
+                "description": "Get one backlog. userId and gameId reference existing records. POST returns 201; other successful actions return 200. "
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"id\": 1,\n  \"status\": \"playing\",\n  \"hoursPlayed\": 42,\n  \"rating\": null,\n  \"notes\": \"\",\n  \"createdAt\": \"2026-12-12T14:32:05.338Z\",\n  \"updatedAt\": \"2026-12-12T14:32:05.338Z\",\n  \"userId\": 1,\n  \"gameId\": 1,\n  \"User\": {\n    \"id\": 1,\n    \"username\": \"Logan\",\n    \"email\": \"logan@example.com\",\n    \"createdAt\": \"2026-12-12T14:32:05.337Z\",\n    \"updatedAt\": \"2026-12-12T14:32:05.337Z\"\n  },\n  \"Game\": {\n    \"id\": 1,\n    \"title\": \"Skyrim\",\n    \"developer\": \"Bethesda Game Studios\",\n    \"genre\": \"RPG\",\n    \"releaseYear\": 2011,\n    \"createdAt\": \"2026-12-12T14:32:05.338Z\",\n    \"updatedAt\": \"2026-12-12T14:32:05.338Z\"\n  }\n}"
+            },
+            {
+              "name": "Error 404 - Resource not found",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/api/backlog/999999",
+                "description": "Get one backlog. userId and gameId reference existing records. POST returns 201; other successful actions return 200. "
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"error\": \"Resource not found.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Create backlog",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/backlog",
+            "description": "Create backlog. userId and gameId reference existing records. POST returns 201; other successful actions return 200. ",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": 1,\n  \"gameId\": 1,\n  \"status\": \"playing\",\n  \"hoursPlayed\": 10,\n  \"rating\": 9,\n  \"notes\": \"Enjoying this game.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "Successful POST - backlog",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/api/backlog",
+                "description": "Create backlog. userId and gameId reference existing records. POST returns 201; other successful actions return 200. ",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"userId\": 1,\n  \"gameId\": 1,\n  \"status\": \"playing\",\n  \"hoursPlayed\": 10,\n  \"rating\": 9,\n  \"notes\": \"Enjoying this game.\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"id\": 2,\n  \"userId\": 1,\n  \"gameId\": 1,\n  \"status\": \"playing\",\n  \"hoursPlayed\": 10,\n  \"rating\": 9,\n  \"notes\": \"Enjoying this game.\",\n  \"updatedAt\": \"2026-12-12T14:32:05.353Z\",\n  \"createdAt\": \"2026-12-12T14:32:05.353Z\"\n}"
+            },
+            {
+              "name": "Error 400 - Invalid fields",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/api/backlog",
+                "description": "Create backlog. userId and gameId reference existing records. POST returns 201; other successful actions return 200. ",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"error\": \"userId and gameId must be positive integer IDs.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Update backlog",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/backlog/1",
+            "description": "Update backlog. userId and gameId reference existing records. POST returns 201; other successful actions return 200. Include all required fields; omitted optional fields reset to defaults.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": 1,\n  \"gameId\": 1,\n  \"status\": \"playing\",\n  \"hoursPlayed\": 10,\n  \"rating\": 9,\n  \"notes\": \"Enjoying this game.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "Successful PUT - backlog",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/api/backlog/1",
+                "description": "Update backlog. userId and gameId reference existing records. POST returns 201; other successful actions return 200. Include all required fields; omitted optional fields reset to defaults.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"userId\": 1,\n  \"gameId\": 1,\n  \"status\": \"playing\",\n  \"hoursPlayed\": 10,\n  \"rating\": 9,\n  \"notes\": \"Enjoying this game.\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"id\": 1,\n  \"status\": \"playing\",\n  \"hoursPlayed\": 10,\n  \"rating\": 9,\n  \"notes\": \"Enjoying this game.\",\n  \"createdAt\": \"2026-12-12T14:32:05.359Z\",\n  \"updatedAt\": \"2026-12-12T14:32:05.363Z\",\n  \"userId\": 1,\n  \"gameId\": 1\n}"
+            },
+            {
+              "name": "Error 400 - Invalid fields",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/api/backlog/1",
+                "description": "Update backlog. userId and gameId reference existing records. POST returns 201; other successful actions return 200. Include all required fields; omitted optional fields reset to defaults.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"error\": \"userId and gameId must be positive integer IDs.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Delete backlog",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/backlog/1",
+            "description": "Delete backlog. userId and gameId reference existing records. POST returns 201; other successful actions return 200. "
+          },
+          "response": [
+            {
+              "name": "Successful DELETE - backlog",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [],
+                "url": "{{baseUrl}}/api/backlog/1",
+                "description": "Delete backlog. userId and gameId reference existing records. POST returns 201; other successful actions return 200. "
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Resource deleted.\"\n}"
+            },
+            {
+              "name": "Error 404 - Resource not found",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [],
+                "url": "{{baseUrl}}/api/backlog/999999",
+                "description": "Delete backlog. userId and gameId reference existing records. POST returns 201; other successful actions return 200. "
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"error\": \"Resource not found.\"\n}"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
